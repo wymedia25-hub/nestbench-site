@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wymedia25-hub.github.io/nestbench-site/sitemap.xml
