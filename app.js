@@ -8,7 +8,7 @@ const SITE_CONFIG = {
     publisherId: 'ca-pub-6085210935110105'
   },
   affiliate: {
-    amazonTag: 'gearbench08-20',
+    amazonTag: 'nestbench-20',
     trackClicks: true
   },
   analytics: {
