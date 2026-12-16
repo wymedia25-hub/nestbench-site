@@ -1307,3 +1307,49 @@ button, input, textarea, select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Product Thumbnails (Comparison Table & Review Pick Cards)
+   ========================================================================== */
+.product-cell-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.table-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+  flex-shrink: 0;
+}
+
+.pick-media-row {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.pick-product-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+}
+
+@media (max-width: 680px) {
+  .pick-media-row {
+    grid-template-columns: 1fr;
+  }
+  .table-thumb {
+    width: 46px;
+    height: 46px;
+  }
+}
