@@ -12,8 +12,8 @@ const SITE_CONFIG = {
     trackClicks: true
   },
   analytics: {
-    enabled: false,
-    measurementId: '' // Optional: add a dedicated GA4 Measurement ID for NestBench
+    enabled: true,
+    measurementId: 'G-27FQ2NZ997'
   },
   newsletter: {
     endpointUrl: ''
@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   initCategoryFilters();
   initSearchFilter();
+  initErgonomicCalculator();
   initAffiliateTracking();
   initNewsletterForm();
   initContactForm();
@@ -54,23 +55,36 @@ function initMobileMenu() {
   });
 }
 
-function initCategoryFilters() {
-  const tabs = document.querySelectorAll('.filter-tab');
+let activeCategory = 'all';
+let activeSearchQuery = '';
+
+function applyFilters() {
   const tableRows = document.querySelectorAll('#comparisonTable tbody tr');
   const guideCards = document.querySelectorAll('.guide-card');
+
+  tableRows.forEach((row) => {
+    const matchesCategory = activeCategory === 'all' || row.dataset.category === activeCategory;
+    const matchesSearch = !activeSearchQuery || row.textContent.toLowerCase().includes(activeSearchQuery);
+    row.style.display = (matchesCategory && matchesSearch) ? '' : 'none';
+  });
+
+  guideCards.forEach((card) => {
+    const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+    const matchesSearch = !activeSearchQuery || card.textContent.toLowerCase().includes(activeSearchQuery);
+    card.style.display = (matchesCategory && matchesSearch) ? '' : 'none';
+  });
+}
+
+function initCategoryFilters() {
+  const tabs = document.querySelectorAll('.filter-tab');
   if (!tabs.length) return;
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       tabs.forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
-      const category = tab.dataset.category;
-      tableRows.forEach((row) => {
-        row.style.display = (category === 'all' || row.dataset.category === category) ? '' : 'none';
-      });
-      guideCards.forEach((card) => {
-        card.style.display = (category === 'all' || card.dataset.category === category) ? '' : 'none';
-      });
+      activeCategory = tab.dataset.category || 'all';
+      applyFilters();
     });
   });
 }
@@ -79,14 +93,55 @@ function initSearchFilter() {
   const searchInput = document.getElementById('siteSearch');
   if (!searchInput) return;
   searchInput.addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    document.querySelectorAll('#comparisonTable tbody tr').forEach((row) => {
-      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-    document.querySelectorAll('.guide-card').forEach((card) => {
-      card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
+    activeSearchQuery = e.target.value.trim().toLowerCase();
+    applyFilters();
   });
+}
+
+function initErgonomicCalculator() {
+  const heightInput = document.getElementById('ergoHeightCm');
+  const unitSelect = document.getElementById('ergoUnit');
+  const chairOut = document.getElementById('calcChairHeight');
+  const sitDeskOut = document.getElementById('calcSitDesk');
+  const standDeskOut = document.getElementById('calcStandDesk');
+  const monitorOut = document.getElementById('calcMonitorHeight');
+  const sizeOut = document.getElementById('calcChairSize');
+  if (!heightInput || !unitSelect || !chairOut) return;
+
+  const update = () => {
+    let cm = parseFloat(heightInput.value);
+    if (Number.isNaN(cm) || cm < 130 || cm > 220) return;
+
+    // Ergonomic proportions based on seated/standing elbow & popliteal anthropometrics
+    const chairCm = Math.round(cm * 0.255);
+    const sitDeskCm = Math.round(cm * 0.415);
+    const standDeskCm = Math.round(cm * 0.625);
+    const monitorCm = Math.round(cm * 0.725);
+
+    const fmt = (valCm) => {
+      if (unitSelect.value === 'in') {
+        return `${(valCm / 2.54).toFixed(1)}"`;
+      }
+      return `${valCm} cm`;
+    };
+
+    chairOut.textContent = fmt(chairCm);
+    sitDeskOut.textContent = fmt(sitDeskCm);
+    standDeskOut.textContent = fmt(standDeskCm);
+    monitorOut.textContent = fmt(monitorCm);
+
+    if (cm < 163) {
+      sizeOut.textContent = 'Size A / Petite (16" seat depth)';
+    } else if (cm <= 185) {
+      sizeOut.textContent = 'Size B / Standard (17"–18.5" seat depth)';
+    } else {
+      sizeOut.textContent = 'Size C / Tall (19"+ seat depth)';
+    }
+  };
+
+  heightInput.addEventListener('input', update);
+  unitSelect.addEventListener('change', update);
+  update();
 }
 
 function initAffiliateTracking() {
