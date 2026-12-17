@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initAnalytics() {
   const { enabled, measurementId } = SITE_CONFIG.analytics || {};
   if (!enabled || !measurementId) return;
+  if (typeof window.gtag === 'function') return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
