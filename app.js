@@ -13,7 +13,7 @@ const SITE_CONFIG = {
   },
   analytics: {
     enabled: true,
-    measurementId: 'G-27FQ2NZ997'
+    measurementId: 'G-RPG43P8504'
   },
   newsletter: {
     endpointUrl: ''
