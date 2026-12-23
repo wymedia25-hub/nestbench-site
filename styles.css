@@ -755,6 +755,27 @@ button, input, textarea, select {
   margin-bottom: 28px;
 }
 
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.breadcrumb a:hover {
+  color: var(--accent-primary);
+}
+
 .article-header h1 {
   font-family: var(--font-serif);
   font-size: clamp(30px, 3.6vw, 44px);
