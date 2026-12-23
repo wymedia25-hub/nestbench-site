@@ -161,7 +161,9 @@ function initAffiliateTracking() {
       if (typeof window.gtag === 'function') {
         window.gtag('event', 'affiliate_click', {
           product_name: link.dataset.product || 'unknown',
-          merchant_name: link.dataset.merchant || 'partner'
+          merchant_name: link.dataset.merchant || 'partner',
+          page_path: window.location.pathname,
+          link_url: link.href
         });
       }
     });
