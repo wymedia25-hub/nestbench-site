@@ -58,10 +58,12 @@ function initMobileMenu() {
 
 let activeCategory = 'all';
 let activeSearchQuery = '';
+let showAllGuides = false;
 
 function applyFilters() {
   const tableRows = document.querySelectorAll('#comparisonTable tbody tr');
   const guideCards = document.querySelectorAll('.guide-card');
+  const toggleBtn = document.getElementById('toggleAllGuidesBtn');
 
   tableRows.forEach((row) => {
     const matchesCategory = activeCategory === 'all' || row.dataset.category === activeCategory;
@@ -69,15 +71,49 @@ function applyFilters() {
     row.style.display = (matchesCategory && matchesSearch) ? '' : 'none';
   });
 
+  const isFiltered = activeCategory !== 'all' || activeSearchQuery.length > 0;
+  let visibleCount = 0;
+  let totalMatching = 0;
+
   guideCards.forEach((card) => {
     const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
     const matchesSearch = !activeSearchQuery || card.textContent.toLowerCase().includes(activeSearchQuery);
-    card.style.display = (matchesCategory && matchesSearch) ? '' : 'none';
+    const match = matchesCategory && matchesSearch;
+    if (match) {
+      totalMatching += 1;
+      if (isFiltered || showAllGuides || visibleCount < 16) {
+        card.style.display = '';
+        visibleCount += 1;
+      } else {
+        card.style.display = 'none';
+      }
+    } else {
+      card.style.display = 'none';
+    }
   });
+
+  if (toggleBtn) {
+    if (isFiltered || totalMatching <= 16) {
+      toggleBtn.style.display = 'none';
+    } else {
+      toggleBtn.style.display = '';
+      toggleBtn.textContent = showAllGuides
+        ? 'Show Top 16 Guides'
+        : `Show All ${totalMatching} Guides`;
+    }
+  }
 }
 
 function initCategoryFilters() {
   const tabs = document.querySelectorAll('.filter-tab');
+  const toggleBtn = document.getElementById('toggleAllGuidesBtn');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      showAllGuides = !showAllGuides;
+      applyFilters();
+    });
+  }
+  applyFilters();
   if (!tabs.length) return;
 
   tabs.forEach((tab) => {
