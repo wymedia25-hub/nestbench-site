@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wymedia25-hub.github.io/nestbench-site/sitemap.xml
+Sitemap: https://true-white-koala-60.hostingersite.com/sitemap.xml
