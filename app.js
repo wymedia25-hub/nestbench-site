@@ -181,11 +181,11 @@ function initErgonomicCalculator() {
 
 function initAffiliateTracking() {
   document.querySelectorAll('a[data-affiliate="true"]').forEach((link) => {
-    link.setAttribute('rel', 'nofollow sponsored noopener noreferrer');
+    link.setAttribute('rel', 'sponsored nofollow noopener');
     link.setAttribute('target', '_blank');
     try {
       const url = new URL(link.href);
-      if (url.hostname.includes('amazon.') && !url.searchParams.has('tag')) {
+      if (url.hostname === 'www.amazon.com' && url.pathname === '/s') {
         url.searchParams.set('tag', SITE_CONFIG.affiliate.amazonTag);
         link.href = url.toString();
       }
