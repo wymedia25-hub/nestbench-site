@@ -3,14 +3,14 @@
 set -eu
 export LC_ALL=C
 umask 022
+source_dir=$(pwd)
 root="$HOME/domains/nestbench.site/public_html"
 cd "$root"
-work="../nb-release-2cd0c00"
+work="../nb-update-2cd0c00"
 mkdir -m700 "$work" || exit 0
 cd "$work"
 mkdir new old
-curl -fsSL --max-time 40 https://codeload.github.com/wymedia25-hub/nestbench-site/tar.gz/2cd0c00e09aa09ed319b71e508ccbd8e99630c07 -o source.tgz
-tar xzf source.tgz --strip-components=1 -C new
+cp "$source_dir"/*.html "$source_dir"/*.txt "$source_dir"/app.js "$source_dir"/sitemap.xml new/
 cd new
 set -- $(ls -1 *.html *.txt app.js sitemap.xml | sort)
 verify() {
