@@ -4,7 +4,7 @@
 
 const SITE_CONFIG = {
   adsense: {
-    enabled: true,
+    enabled: false,
     publisherId: 'ca-pub-6085210935110105'
   },
   affiliate: {
@@ -12,7 +12,7 @@ const SITE_CONFIG = {
     trackClicks: true
   },
   analytics: {
-    enabled: true,
+    enabled: false,
     measurementId: 'G-RPG43P8504'
   },
   newsletter: {
@@ -21,15 +21,13 @@ const SITE_CONFIG = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  initAnalytics();
+  initEdition();
   initMobileMenu();
   initCategoryFilters();
   initSearchFilter();
   initErgonomicCalculator();
   initAffiliateTracking();
-  initNewsletterForm();
-  initContactForm();
-  initCookieBanner();
+
 });
 
 function initAnalytics() {
@@ -61,15 +59,9 @@ let activeSearchQuery = '';
 let showAllGuides = false;
 
 function applyFilters() {
-  const tableRows = document.querySelectorAll('#comparisonTable tbody tr');
+
   const guideCards = document.querySelectorAll('.guide-card');
   const toggleBtn = document.getElementById('toggleAllGuidesBtn');
-
-  tableRows.forEach((row) => {
-    const matchesCategory = activeCategory === 'all' || row.dataset.category === activeCategory;
-    const matchesSearch = !activeSearchQuery || row.textContent.toLowerCase().includes(activeSearchQuery);
-    row.style.display = (matchesCategory && matchesSearch) ? '' : 'none';
-  });
 
   const isFiltered = activeCategory !== 'all' || activeSearchQuery.length > 0;
   let visibleCount = 0;
@@ -92,6 +84,9 @@ function applyFilters() {
     }
   });
 
+  const count = document.getElementById('matchCount');
+  if (count) count.textContent = !isFiltered ? '' : totalMatching ? totalMatching + (totalMatching === 1 ? ' guide' : ' guides') : 'No matches. Try another search or choose All guides.';
+  document.querySelectorAll('.filter-tab').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.category === activeCategory)));
   if (toggleBtn) {
     if (isFiltered || totalMatching <= 16) {
       toggleBtn.style.display = 'none';
@@ -129,6 +124,9 @@ function initCategoryFilters() {
 function initSearchFilter() {
   const searchInput = document.getElementById('siteSearch');
   if (!searchInput) return;
+  searchInput.value = new URLSearchParams(location.search).get('q') || '';
+  activeSearchQuery = searchInput.value.trim().toLowerCase();
+  applyFilters();
   searchInput.addEventListener('input', (e) => {
     activeSearchQuery = e.target.value.trim().toLowerCase();
     applyFilters();
@@ -206,65 +204,42 @@ function initAffiliateTracking() {
   });
 }
 
-function initNewsletterForm() {
-  const form = document.getElementById('newsletterForm');
-  const status = document.getElementById('newsletterStatus');
-  if (!form || !status) return;
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const emailInput = document.getElementById('newsletterEmail');
-    const email = emailInput ? emailInput.value.trim() : '';
-    if (!email || !email.includes('@')) {
-      status.textContent = 'Please enter a valid email address.';
-      status.style.color = '#FCA5A5';
-      return;
-    }
-    const endpointUrl = SITE_CONFIG.newsletter && SITE_CONFIG.newsletter.endpointUrl;
-    if (endpointUrl) {
-      try {
-        await fetch(endpointUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ email })
-        });
-      } catch (_) {}
-    }
-    status.textContent = 'Subscribed! Watch your inbox for our weekly home & office furniture picks.';
-    status.style.color = '#86EFAC';
-    form.reset();
+function initEdition() {
+  const lens = document.querySelector('.lens');
+  const finder = document.getElementById('finder');
+  const menu = document.getElementById('mobileMenuBtn');
+  const nav = document.getElementById('mainNav');
+  function closeSearch() {
+    finder.hidden = true;
+    lens.setAttribute('aria-expanded','false');
+  }
+  function closeMenu() {
+    nav.classList.remove('open');
+    menu.setAttribute('aria-expanded','false');
+  }
+  lens.addEventListener('click', () => {
+    closeMenu();
+    if (!finder.hidden) return closeSearch();
+    finder.hidden = false;
+    lens.setAttribute('aria-expanded','true');
+    finder.querySelector('input').focus();
   });
-}
-
-function initContactForm() {
-  const form = document.getElementById('contactForm');
-  const status = document.getElementById('contactStatus');
-  if (!form || !status) return;
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    status.textContent = 'Thank you! Your message has been received by the NestBench editorial team.';
-    status.style.color = '#15803D';
-    form.reset();
+  menu.addEventListener('click',closeSearch);
+  nav.addEventListener('click',closeMenu);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!finder.hidden) lens.focus();
+    else if (nav.classList.contains('open')) menu.focus();
+    closeMenu();
+    closeSearch();
   });
-}
-
-function initCookieBanner() {
-  const banner = document.getElementById('cookieBanner');
-  const acceptBtn = document.getElementById('acceptCookiesBtn');
-  const declineBtn = document.getElementById('declineCookiesBtn');
-  if (!banner) return;
-  if (!localStorage.getItem('nestbench_cookie_consent')) {
-    banner.classList.add('visible');
-  }
-  if (acceptBtn) {
-    acceptBtn.addEventListener('click', () => {
-      localStorage.setItem('nestbench_cookie_consent', 'accepted');
-      banner.classList.remove('visible');
+  const slides = [...document.querySelectorAll('.story')];
+  let current = 0;
+  document.querySelectorAll('.turn button').forEach((button,i) => {
+    button.addEventListener('click', () => {
+      slides[current].hidden = true;
+      current = (current + (i ? 1 : -1) + slides.length) % slides.length;
+      slides[current].hidden = false;
     });
-  }
-  if (declineBtn) {
-    declineBtn.addEventListener('click', () => {
-      localStorage.setItem('nestbench_cookie_consent', 'essential_only');
-      banner.classList.remove('visible');
-    });
-  }
+  });
 }
